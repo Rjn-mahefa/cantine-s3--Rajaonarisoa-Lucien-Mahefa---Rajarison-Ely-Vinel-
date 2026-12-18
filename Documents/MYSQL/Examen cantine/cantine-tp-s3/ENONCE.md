@@ -164,8 +164,25 @@ Date du jour : `2026-03-02` pour tous les cas.
 Répondez en quelques phrases dans `NOTES.md`.
 
 1. Les champs du formulaire sont en texte libre. Pourquoi ne pas compter seulement sur les contrôles du navigateur (champ « nombre », champ « date ») ?
+
+Les contrôles du navigateur facilitent la saisie, mais ils ne garantissent pas que les données envoyées sont correctes. Un utilisateur peut les contourner ou envoyer directement des données modifiées au serveur. Il faut donc toujours vérifier les informations côté serveur avec PHP pour garantir la sécurité et respecter les règles de gestion.
+
+
+
+
 2. Une réservation annulée ne doit jamais compter dans la disponibilité. Dans votre code, à quel endroit cette règle est-elle appliquée ? Que verrait Mme Hanta si on l'oubliait ?
+
+Cette règle est appliquée dans la requête SQL qui calcule le nombre de couverts déjà réservés. Il faut ajouter une condition pour prendre uniquement les réservations dont le statut est « confirmée » et exclure celles qui sont « annulées ».
+Si on oubliait cette condition, les réservations annulées seraient encore comptabilisées. Mme Hanta pourrait alors refuser une nouvelle réservation alors qu'il reste réellement des places disponibles.
+
+
+
 3. Pourquoi vérifier les règles dans un ordre fixe ? Donnez un exemple de saisie qui viole deux règles à la fois, et indiquez laquelle s'affiche.
+
+Il faut vérifier les règles dans un ordre fixe pour obtenir des messages d'erreur prévisibles et cohérents. Cela permet également de respecter la priorité définie dans le sujet : R1, puis R2, puis R3 et enfin R4.
+
+Par exemple, si un client saisit 60 couverts et choisit une date de début qui ne respecte pas le délai minimum de réservation, il viole R1 et R3. Comme R1 est vérifiée avant R3, le système affiche le refus R1 concernant le nombre de couverts.
+
 
 ### Répartition du binôme (niveau 1)
 

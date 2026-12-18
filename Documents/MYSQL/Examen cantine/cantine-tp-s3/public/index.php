@@ -22,6 +22,7 @@ Flight::route('GET /', function () {
         'dateJour' => '2026-03-02',
     ]);
 });
+
 Flight::route('POST /reserver', function () {
     $pdo = Database::connexion();
 
@@ -60,6 +61,57 @@ Flight::route('POST /reserver', function () {
         }
     }
 
+    // R2 : Vérification des dates
+    if ($message === null) {
+
+        // Vérifier la date de début
+        $dateDebutObj = DateTimeImmutable::createFromFormat('!Y-m-d', $dateDebut);
+        $erreursDebut = DateTimeImmutable::getLastErrors();
+
+        if (
+            !$dateDebutObj
+            || $dateDebutObj->format('Y-m-d') !== $dateDebut
+            || ($erreursDebut !== false && (
+                $erreursDebut['warning_count'] > 0
+                || $erreursDebut['error_count'] > 0
+            ))
+        ) {
+            $message = 'R2 : La date de début est invalide.';
+        }
+
+        // Vérifier la date de fin
+        if ($message === null) {
+            $dateFinObj = DateTimeImmutable::createFromFormat('!Y-m-d', $dateFin);
+            $erreursFin = DateTimeImmutable::getLastErrors();
+
+            if (
+                !$dateFinObj
+                || $dateFinObj->format('Y-m-d') !== $dateFin
+                || ($erreursFin !== false && (
+                    $erreursFin['warning_count'] > 0
+                    || $erreursFin['error_count'] > 0
+                ))
+            ) {
+                $message = 'R2 : La date de fin est invalide.';
+            }
+        }
+
+        // Vérifier que la date de fin >= date de début
+        if ($message === null && $dateFinObj < $dateDebutObj) {
+            $message = 'R2 : La date de fin doit être supérieure ou égale à la date de début.';
+        }
+
+        // Vérifier que la réservation ne dépasse pas 5 jours
+        if ($message === null) {
+            $nombreJours = $dateDebutObj->diff($dateFinObj)->days + 1;
+
+            if ($nombreJours > 5) {
+                $message = 'R2 : La réservation ne peut pas dépasser 5 jours.';
+            }
+        }
+    }
+
+    // Déterminer le type du message
     if ($message !== null) {
         $type = 'erreur';
     }
@@ -73,6 +125,7 @@ Flight::route('POST /reserver', function () {
         'dateJour' => $dateJour,
     ]);
 });
+
 
 // R2 : Vérification du format et de la validité des dates
 $dateDebutObj = DateTimeImmutable::createFromFormat('!Y-m-d', $dateDebut);
