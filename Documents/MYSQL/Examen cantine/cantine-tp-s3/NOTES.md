@@ -4,10 +4,10 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Rajaonasioa Lucien Mahefa| | ETU 004757| Rjn-mahefa|
+| Rajarison | | ETU 005040| elyvinel0-eng|
 
-Adresse du dépôt public : 
+Adresse du dépôt public : https://github.com/Rjn-mahefa/cantine-s3--Rajaonarisoa-Lucien-Mahefa---Rajarison-Ely-Vinel-.git
 
 ---
 
