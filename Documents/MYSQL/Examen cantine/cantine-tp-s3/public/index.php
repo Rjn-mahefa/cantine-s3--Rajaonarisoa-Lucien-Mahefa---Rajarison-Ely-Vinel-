@@ -127,56 +127,6 @@ Flight::route('POST /reserver', function () {
 });
 
 
-// R2 : Vérification du format et de la validité des dates
-$dateDebutObj = DateTimeImmutable::createFromFormat('!Y-m-d', $dateDebut);
-$dateFinObj = DateTimeImmutable::createFromFormat('!Y-m-d', $dateFin);
-
-$erreursDebut = DateTimeImmutable::getLastErrors();
-
-if (
-    !$dateDebutObj
-    || $dateDebutObj->format('Y-m-d') !== $dateDebut
-    || ($erreursDebut !== false && ($erreursDebut['warning_count'] > 0 || $erreursDebut['error_count'] > 0))
-) {
-    $message = 'R2 : La date de début est invalide.';
-}
-
-$erreursFin = DateTimeImmutable::getLastErrors();
-
-if (
-    $message === null
-    && (
-        !$dateFinObj
-        || $dateFinObj->format('Y-m-d') !== $dateFin
-        || ($erreursFin !== false && ($erreursFin['warning_count'] > 0 || $erreursFin['error_count'] > 0))
-    )
-) {
-    $message = 'R2 : La date de fin est invalide.';
-}
-
-// R2 : La date de fin doit être supérieure ou égale au début
-if (
-    $message === null
-    && $dateFinObj < $dateDebutObj
-) {
-    $message = 'R2 : La date de fin doit être supérieure ou égale à la date de début.';
-}
-
-// R2 : La réservation ne doit pas dépasser 5 jours
-if ($message === null) {
-    $nombreJours = $dateDebutObj->diff($dateFinObj)->days + 1;
-
-    if ($nombreJours > 5) {
-        $message = 'R2 : La réservation ne peut pas dépasser 5 jours.';
-    }
-}
-
-// Déterminer le type du message
-if ($message !== null) {
-    $type = 'erreur';
-}
-
-
 // Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
 
 Flight::start();
